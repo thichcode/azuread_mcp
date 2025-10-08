@@ -71,6 +71,12 @@ export class AzureADMCPServer {
     });
   }
 
+  // Check if specific permission is available for testing
+  private hasPermission(requiredScopes: string[]): boolean {
+    // This is a simple check - in production you might want more sophisticated permission checking
+    return this.graphClient !== null;
+  }
+
   private setupHandlers(): void {
     // List available tools
     this.server.setRequestHandler(ListToolsRequestSchema, async () => {

@@ -53,17 +53,19 @@ Trước khi sử dụng server này, bạn cần tạo một Azure AD Applicati
 
 Ứng dụng cần các quyền Graph API sau:
 
-**Cho User & Group Management:**
+## 🚀 Test với quyền tối thiểu (Chỉ Guest User):
+
+**Để test chức năng invite guest user:**
+- **`User.Invite.All`** - Chỉ cần quyền này để mời guest users
+
+**Để test đầy đủ tính năng:**
 - `User.Read.All` - Đọc thông tin users
 - `User.ReadWrite.All` - Đọc và ghi thông tin users
 - `Group.Read.All` - Đọc thông tin groups
 - `Group.ReadWrite.All` - Đọc và ghi thông tin groups
 - `Directory.Read.All` - Đọc dữ liệu directory
 - `Directory.ReadWrite.All` - Đọc và ghi dữ liệu directory
-
-**Cho Guest User Invitations:**
 - `User.Invite.All` - Mời guest users
-- `User.ReadWrite.All` - Quản lý guest user invitations
 
 **Lưu ý quan trọng:** Bạn cần cấp quyền **Admin Consent** cho các quyền này.
 
@@ -294,14 +296,27 @@ npm run test:all
 
 ### Test với Azure AD thực tế
 
-1. **Thiết lập credentials** trong biến môi trường hoặc file `.env`
-2. **Chạy server**: `npm start`
-3. **Test thủ công** bằng cách sử dụng các công cụ MCP để thao tác với Azure AD thực tế
-
-### Ví dụ test thực tế
+#### Test với quyền tối thiểu (Chỉ Guest User):
 
 ```bash
-# 1. Set credentials
+# 1. Tạo Azure AD App với chỉ quyền User.Invite.All
+# 2. Set credentials với quyền tối thiểu
+export AZURE_TENANT_ID="your-tenant-id"
+export AZURE_CLIENT_ID="your-client-id"
+export AZURE_CLIENT_SECRET="your-client-secret"
+
+# 3. Chạy server
+npm start
+
+# 4. Test chức năng invite guest
+# Chỉ chức năng invite guest sẽ hoạt động
+# Các chức năng khác sẽ báo lỗi "insufficient privileges"
+```
+
+#### Test với đầy đủ quyền:
+
+```bash
+# 1. Set credentials với đầy đủ quyền
 export AZURE_TENANT_ID="your-tenant-id"
 export AZURE_CLIENT_ID="your-client-id"
 export AZURE_CLIENT_SECRET="your-client-secret"
@@ -309,9 +324,11 @@ export AZURE_CLIENT_SECRET="your-client-secret"
 # 2. Chạy server
 npm start
 
-# 3. Trong terminal khác, test với curl hoặc MCP client
-# Server sẽ hiển thị kết quả thao tác Azure AD thực tế
+# 3. Test tất cả chức năng
+# Tất cả user/group management sẽ hoạt động
 ```
+
+**Lưu ý:** Server sẽ chạy ổn với bất kỳ quyền nào, chỉ có chức năng tương ứng với quyền bị thiếu sẽ báo lỗi "insufficient privileges".
 
 ## Lưu ý quan trọng
 
