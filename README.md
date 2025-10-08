@@ -20,6 +20,11 @@ Azure AD MCP Server là một MCP (Model Context Protocol) server được thi�
    - `remove_user_from_group` - Xóa user khỏi group
    - `get_user_groups` - Lấy danh sách groups của user
 
+3. **Quản lý Guest Users:**
+   - `invite_guest_user` - Mời guest user vào tổ chức
+   - `list_pending_invitations` - Liệt kê các lời mời đang chờ
+   - `remove_invitation` - Xóa lời mời guest user
+
 ### Tài nguyên (Resources) có sẵn:
 
 - `azuread://users` - Danh sách users trong Azure AD
@@ -48,12 +53,17 @@ Trước khi sử dụng server này, bạn cần tạo một Azure AD Applicati
 
 Ứng dụng cần các quyền Graph API sau:
 
+**Cho User & Group Management:**
 - `User.Read.All` - Đọc thông tin users
 - `User.ReadWrite.All` - Đọc và ghi thông tin users
 - `Group.Read.All` - Đọc thông tin groups
 - `Group.ReadWrite.All` - Đọc và ghi thông tin groups
 - `Directory.Read.All` - Đọc dữ liệu directory
 - `Directory.ReadWrite.All` - Đọc và ghi dữ liệu directory
+
+**Cho Guest User Invitations:**
+- `User.Invite.All` - Mời guest users
+- `User.ReadWrite.All` - Quản lý guest user invitations
 
 **Lưu ý quan trọng:** Bạn cần cấp quyền **Admin Consent** cho các quyền này.
 
@@ -209,6 +219,29 @@ await use_mcp_tool("azuread-mcp-server", "add_user_to_group", {
 // Lấy danh sách groups của user
 await use_mcp_tool("azuread-mcp-server", "get_user_groups", {
   userId: "user-id"
+});
+```
+
+#### 6. Mời guest users
+
+```typescript
+// Mời guest user vào tổ chức
+await use_mcp_tool("azuread-mcp-server", "invite_guest_user", {
+  email: "partner@externalcompany.com",
+  displayName: "External Partner",
+  redirectUrl: "https://myapp.company.com",
+  message: "Welcome! Please join our collaboration space.",
+  sendInvitationMessage: true
+});
+
+// Liệt kê các lời mời đang chờ
+await use_mcp_tool("azuread-mcp-server", "list_pending_invitations", {
+  top: 10
+});
+
+// Xóa lời mời nếu cần
+await use_mcp_tool("azuread-mcp-server", "remove_invitation", {
+  invitationId: "invitation-id"
 });
 ```
 

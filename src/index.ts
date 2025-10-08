@@ -257,6 +257,63 @@ export class AzureADMCPServer {
               },
               required: ['userId']
             }
+          },
+          {
+            name: 'invite_guest_user',
+            description: 'Invite a guest user to the organization',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                email: {
+                  type: 'string',
+                  description: 'Email address of the guest user'
+                },
+                displayName: {
+                  type: 'string',
+                  description: 'Display name for the guest user'
+                },
+                redirectUrl: {
+                  type: 'string',
+                  description: 'Redirect URL after invitation acceptance (optional)'
+                },
+                message: {
+                  type: 'string',
+                  description: 'Custom invitation message (optional)'
+                },
+                sendInvitationMessage: {
+                  type: 'boolean',
+                  description: 'Whether to send invitation email (default: true)'
+                }
+              },
+              required: ['email', 'displayName']
+            }
+          },
+          {
+            name: 'list_pending_invitations',
+            description: 'List pending guest user invitations',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                top: {
+                  type: 'number',
+                  description: 'Number of invitations to return (default: 100)'
+                }
+              }
+            }
+          },
+          {
+            name: 'remove_invitation',
+            description: 'Remove a pending guest user invitation',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                invitationId: {
+                  type: 'string',
+                  description: 'Invitation ID to remove'
+                }
+              },
+              required: ['invitationId']
+            }
           }
         ]
       };
@@ -303,6 +360,15 @@ export class AzureADMCPServer {
 
           case 'get_user_groups':
             return await this.getUserGroups((args as any).userId);
+
+          case 'invite_guest_user':
+            return await this.inviteGuestUser(args as any);
+
+          case 'list_pending_invitations':
+            return await this.listPendingInvitations((args as any).top);
+
+          case 'remove_invitation':
+            return await this.removeInvitation((args as any).invitationId);
 
           default:
             throw new McpError(ErrorCode.MethodNotFound, `Unknown tool: ${name}`);
@@ -521,6 +587,42 @@ export class AzureADMCPServer {
 
     return {
       contents: [{ uri: 'azuread://config', mimeType: 'application/json', text: JSON.stringify(config, null, 2) }]
+    };
+  }
+
+  // Guest user invitation operations
+  private async inviteGuestUser(invitationData: any) {
+    if (!this.graphClient) throw new Error('Graph client not initialized');
+
+    const invitation = {
+      invitedUserEmailAddress: invitationData.email,
+      invitedUserDisplayName: invitationData.displayName,
+      inviteRedirectUrl: invitationData.redirectUrl || `https://myapplications.microsoft.com/?tenantid=${this.config.tenantId}`,
+      sendInvitationMessage: invitationData.sendInvitationMessage !== undefined ? invitationData.sendInvitationMessage : true,
+      ...(invitationData.message && { customizedMessageBody: invitationData.message })
+    };
+
+    const result = await this.graphClient.api('/invitations').post(invitation);
+    return {
+      content: [{ type: 'text', text: JSON.stringify(result, null, 2) }]
+    };
+  }
+
+  private async listPendingInvitations(top = 100) {
+    if (!this.graphClient) throw new Error('Graph client not initialized');
+
+    const invitations = await this.graphClient.api('/invitations').top(top).get();
+    return {
+      content: [{ type: 'text', text: JSON.stringify(invitations, null, 2) }]
+    };
+  }
+
+  private async removeInvitation(invitationId: string) {
+    if (!this.graphClient) throw new Error('Graph client not initialized');
+
+    await this.graphClient.api(`/invitations/${invitationId}`).delete();
+    return {
+      content: [{ type: 'text', text: `Invitation ${invitationId} removed successfully` }]
     };
   }
 
