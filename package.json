@@ -1,0 +1,38 @@
+{
+  "name": "azuread-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP Server for Azure Active Directory operations",
+  "main": "build/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node build/index.js",
+    "dev": "tsc --watch & node build/index.js",
+    "test": "jest",
+    "test:mock": "npx ts-node test/test-mock.ts",
+    "test:integration": "npm run build && node test/test-integration.js",
+    "test:all": "npm run test:mock && npm run test:integration"
+  },
+  "dependencies": {
+    "@azure/msal-node": "^2.5.1",
+    "@azure/identity": "^4.0.0",
+    "@microsoft/microsoft-graph-client": "^3.0.7",
+    "@modelcontextprotocol/sdk": "^0.5.0",
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0",
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.0",
+    "ts-node": "^10.9.0"
+  },
+  "keywords": [
+    "mcp",
+    "azure",
+    "active-directory",
+    "microsoft-graph"
+  ],
+  "author": "Azure AD MCP Server",
+  "license": "MIT"
+}

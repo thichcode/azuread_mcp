@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  azuread-mcp-server:
+    build: .
+    container_name: azuread-mcp-server
+
+    # Bảo mật: chạy với user không phải root
+    user: "1001:1001"
+
+    # Biến môi trường (cần thiết lập trước khi chạy)
+    environment:
+      - AZURE_TENANT_ID=${AZURE_TENANT_ID}
+      - AZURE_CLIENT_ID=${AZURE_CLIENT_ID}
+      - AZURE_CLIENT_SECRET=${AZURE_CLIENT_SECRET}
+
+    # Restart policy
+    restart: unless-stopped
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "node", "-e", "console.log('Health check passed')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # Security: không expose port ra ngoài trừ khi cần thiết
+    # Nếu cần giao tiếp qua HTTP, bỏ comment dòng dưới
+    # ports:
+    #   - "3000:3000"
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
