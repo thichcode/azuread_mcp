@@ -13,8 +13,8 @@
     "test:all": "npm run test:mock && npm run test:integration"
   },
   "dependencies": {
-    "@azure/msal-node": "^2.5.1",
-    "@azure/identity": "^4.0.0",
+    "@azure/msal-node": "^5.2.2",
+    "@azure/identity": "^4.13.1",
     "@microsoft/microsoft-graph-client": "^3.0.7",
     "@modelcontextprotocol/sdk": "^0.5.0",
     "axios": "^1.6.0",
